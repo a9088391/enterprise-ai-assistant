@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EnterpriseAI.Api/EnterpriseAI.Api.csproj" />
+    <Project Path="src/EnterpriseAI.Application/EnterpriseAI.Application.csproj" />
+    <Project Path="src/EnterpriseAI.Infrastructure/EnterpriseAI.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EnterpriseAI.Api.Tests/EnterpriseAI.Api.Tests.csproj" />
+  </Folder>
+</Solution>

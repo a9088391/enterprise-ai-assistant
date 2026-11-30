@@ -1,0 +1,9 @@
+.git
+.scratch
+**/bin
+**/obj
+**/node_modules
+web/dist
+.env
+.env.*
+!.env.example

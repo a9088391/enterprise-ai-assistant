@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    environment:
+      POSTGRES_DB: enterprise_ai
+      POSTGRES_USER: enterprise_ai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      DemoAuth__Enabled: "true"
+      ConnectionStrings__EnterpriseAi: "Host=postgres;Database=enterprise_ai;Username=enterprise_ai;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}"
+      DEMO_EMPLOYEE_A_PASSWORD: ${DEMO_EMPLOYEE_A_PASSWORD:?Set DEMO_EMPLOYEE_A_PASSWORD in your local .env}
+      DEMO_EMPLOYEE_B_PASSWORD: ${DEMO_EMPLOYEE_B_PASSWORD:?Set DEMO_EMPLOYEE_B_PASSWORD in your local .env}
+      DEMO_MANAGER_A_PASSWORD: ${DEMO_MANAGER_A_PASSWORD:?Set DEMO_MANAGER_A_PASSWORD in your local .env}
+      DEMO_MANAGER_B_PASSWORD: ${DEMO_MANAGER_B_PASSWORD:?Set DEMO_MANAGER_B_PASSWORD in your local .env}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?Set DEMO_ADMIN_PASSWORD in your local .env}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-}
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-5070}:8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${WEB_HOST_PORT:-8080}:80"
+
+volumes:
+  postgres_data:
